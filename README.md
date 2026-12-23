@@ -37,7 +37,24 @@ för att kontrollera antalet fel, kör:
 
 wc -l reports/errors.txt
 
-Det förväntade resultatet är `5 felmedelanden`.
+Det förväntade resultatet är `5 felmeddelanden`.
+
+#### Fördjupning - VG-förberedelse
+
+Jag har vidareutvecklat skriptet med variabler, argument, automatiskt räkning av felmeddelanden och hanteringen av fel när loggfil saknas. 
+
+Utan argument analyserar database.log som standard:
+
+bash scripts/analyze-log.sh
+
+En alternativ loggfil kan anges som argument:
+
+bash scripts/analyze-log.sh logs/demo.loh
+
+Antalet felmeddelande skrivs automatiskt när skriptet körs. om en loggfil saknas visas ett felmeddelande och skriptet avslutas med exit-status 1. 
+
+ännu en gång sparas rapporten i `reports/errors.txt` och skrivs över
+vid varje genomförd analys.
 
 Publicera aldrig autentiseringsuppgifter, känslig information eller verkliga personuppgifter.
 
