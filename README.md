@@ -11,6 +11,33 @@ Alla data, loggar och konfigurationsvärden är fiktiva. Ingen databashanterare 
 
 ## Körinstruktioner
 Komplettera denna del med instruktioner för dina egna skript och playbooks under kursen.
-Kör kommandon från projektets rotkatalog om inget annat anges.
+
+### Automatiserad logganalys
+
+Skriptet `scripts/analyze-log.sh` analyserar databasens loggfil och visar endast rader med loggnivå Error med hjälp av regex.
+
+#### Kor skriptet
+
+```bash
+bash scripts/analyze-log.sh
+```
+
+#### Resultatet
+
+- Indata: logs/database.log
+- Utdata: reports/errors.txt
+- Skriptet skapar automatiskt en rapportkatalog vid behov.
+- Vid varje körning skrivs rapporten över för att undvika dubbletter.
+
+för att se rapporten kör följande på Bash:
+
+cat reports/errors.txt
+
+för att kontrollera antalet fel, kör:
+
+wc -l reports/errors.txt
+
+Det förväntade resultatet är `5 felmedelanden`.
 
 Publicera aldrig autentiseringsuppgifter, känslig information eller verkliga personuppgifter.
+
