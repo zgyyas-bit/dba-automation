@@ -58,3 +58,19 @@ vid varje genomförd analys.
 
 Publicera aldrig autentiseringsuppgifter, känslig information eller verkliga personuppgifter.
 
+#### Automatiserad konfigurationshantering (L2)
+
+Ändringen av backupinställningen i config/database.conf automatiseras av skriptet scripts/configure.sh.
+
+Skriptet ska köras från projektroten:
+
+bash scripts/configure.sh
+
+Skriptet skapar backupkatalog om den redan inte finns. Den säkerhetskopierar konfigurationsfilen innan ändringen, samt ändrar inställningen backup_enabled till true med hjälp av sed. 
+Övriga konfigurationsinställningar bevaras medan uppdaterade inställningar visas med grep.
+
+#### Testning
+
+Skriptet har testats genom att köras flera gånger. Inställningen förblir true och övriga inställningar påverkas inte. 
+
+En begränsning i denna lösning är dock att säkerhetskopian skrivs över vid varje körning. En förbättring skulle vara att kontrollera om ändringar redan har genomförts innan filen modifieras. 
