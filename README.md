@@ -49,7 +49,7 @@ bash scripts/analyze-log.sh
 
 En alternativ loggfil kan anges som argument:
 
-bash scripts/analyze-log.sh logs/demo.loh
+bash scripts/analyze-log.sh logs/demo.log
 
 Antalet felmeddelande skrivs automatiskt när skriptet körs. om en loggfil saknas visas ett felmeddelande och skriptet avslutas med exit-status 1. 
 
@@ -60,11 +60,17 @@ Publicera aldrig autentiseringsuppgifter, känslig information eller verkliga pe
 
 #### Automatiserad konfigurationshantering (L2)
 
-Ändringen av backupinställningen i config/database.conf automatiseras av skriptet scripts/configure.sh.
+Ändringen av backupinställningen i config/database.conf automatiseras av skriptet scripts/configure.sh med hjälp av Bash och sed.
 
 Skriptet ska köras från projektroten:
 
 bash scripts/configure.sh
+
+körning med egna argument:
+
+bash scripts/configure.sh config/database.conf false
+
+I det första argumentet anges konfigurationsfilens sökväg och i det andra anges det önskade värdet. Standardvärdena är config/database.conf och true. 
 
 Skriptet skapar backupkatalog om den redan inte finns. Den säkerhetskopierar konfigurationsfilen innan ändringen, samt ändrar inställningen backup_enabled till true med hjälp av sed. 
 Övriga konfigurationsinställningar bevaras medan uppdaterade inställningar visas med grep.
@@ -74,3 +80,13 @@ Skriptet skapar backupkatalog om den redan inte finns. Den säkerhetskopierar ko
 Skriptet har testats genom att köras flera gånger. Inställningen förblir true och övriga inställningar påverkas inte. 
 
 En begränsning i denna lösning är dock att säkerhetskopian skrivs över vid varje körning. En förbättring skulle vara att kontrollera om ändringar redan har genomförts innan filen modifieras. 
+
+#### VG Fördjupning 
+
+Skriptet har vidareutvecklats i VG uppgiften med ytterligare funktioner såsom flexibla argument och standardvärden. Validering av tillåtna värden (true och false) är en annan funktion. Skriptet kontrollerar även filens existens och dess läs- och skrivbehörigheter. Den kontrollerar även om en fil saknas eller har duplicerade inställningar. Skriptet hanterar även fel genom felmeddelanden och statuskoder. Säkerhetskopiering sker vid konfigurationsändringar. Skriptet är idempotens, alltså att ingen fil ändring sker om det önskade värdet redan är inställt.
+
+Samtliga funktioner testades och verifierades. Idempotensen testades genom att jämföra konfigurationsfilens och säkerhetskopians ändringtider före och efter en upprepad körning. Båda ändringstiderna förblev oförändrade. 
+
+#### Begränsingar
+
+Säkerhetskopian sparas i backups/database-before-backup.conf. Den skrivs endast över vid en faktsik konfigurationsändring. en förbättring skulle vara att använda unika filnamn med tidsstämplar för att bevara flera tidigare versioner. 
