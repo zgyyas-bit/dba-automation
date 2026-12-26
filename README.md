@@ -41,20 +41,22 @@ Det förväntade resultatet är `5 felmeddelanden`.
 
 #### Fördjupning - VG-förberedelse
 
-Jag har vidareutvecklat skriptet med variabler, argument, automatiskt räkning av felmeddelanden och hanteringen av fel när loggfil saknas. 
+Jag har vidareutvecklat skriptet för att göra det mer flexibelt, tillförlitlig och bättre på att hantera fel. Utöver variabler, argument och standardvärden kontrollerar skriptet nu även om loggfilen finns och om användarna har läsbehörighet till den.
+Jag har använt mktemp för att skapa en temporär tillfällig rapportfil där resultatet från logganalysen sparas. Den befintliga rapporten ersätts först när analysen och räkningen av felmeddelanden har lyckats. På så sätt undviker jag att tidigare analysresultat går förlorade om ett tekniskt fel uppstår. 
 
-Utan argument analyserar database.log som standard:
+Skriptet kontrollerar även olika statuskoder från grep. Om inga felmeddelanden hittas skapas en tom rapport och skriptet avslutas med exit-status 0. Om ett tekniskt fel uppstår tas den temporära filen bort, ett felmeddelande visas och skriptet avslutas med exit-status 1. 
 
-bash scripts/analyze-log.sh
+Testning
 
-En alternativ loggfil kan anges som argument:
+Jag har gjort nio olika tester för att kontrollera att skriptet fungerar som förväntat. Jag hag bland annat testat standardkörning, alternativa loggfiler, upprepade körningar, loggfiler utan felmeddelanden samt saknade loggfiler och loggfiler utan läsbehörigheter. 
 
-bash scripts/analyze-log.sh logs/demo.log
+jag har även simulerat tekniska fel i kommandona grep och mv genom att tillfälligt ändra PATH. Detta gjorde det möjligt att testa felhanteringen utan att ändra systemets ordinarie kommandon.
 
-Antalet felmeddelande skrivs automatiskt när skriptet körs. om en loggfil saknas visas ett felmeddelande och skriptet avslutas med exit-status 1. 
+Med hjälp av sha256sum har jag kontrollerat att den tidigare rapportens innehåll förblir oförändrat om körning misslyckats och att upprepade analyser av samma loggfil inte skapar dubletter. 
 
-ännu en gång sparas rapporten i `reports/errors.txt` och skrivs över
-vid varje genomförd analys.
+Begränsningar
+
+Rapportfilen skrivs över vid varje lyckad analys, även om innehållet är detsamma. Även om samtliga planerade tester lyckades, betyder det inte att alla möjliga tekniska fel har testats.
 
 Publicera aldrig autentiseringsuppgifter, känslig information eller verkliga personuppgifter.
 

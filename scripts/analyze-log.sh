@@ -8,11 +8,41 @@ if [ ! -f "$logfile" ]; then
     exit 1
 fi
 
-mkdir -p reports
+if [[ ! -r "$logfile" ]]; then
+	echo "Fel: Loggfilen $logfile är inte läsbar." >&2
+	exit 1
+fi
 
-grep -E '^[0-9-]+ [0-9:]+ ERROR ' "$logfile" > "$reportfile"
+mkdir -p reports || {
+	echo "Fel: Rapportkatalogen kunde inte skapas." >&2
+	exit 1
+}
 
-count=$(wc -l < "$reportfile")
-echo "Antal felmedelande: $count"
+tempfile=$(mktemp reports/errors.XXXXXX) || {
+    echo "Fel: Temporär rapportfil kunde inte skapas." >&2
+    exit 1
+}
 
 
+grep -E '^[0-9-]+ [0-9:]+ ERROR ' "$logfile" > "$tempfile"
+status=$?
+
+if [[ "$status" -gt 1 ]]; then
+    echo "Fel: Logganalysen misslyckades." >&2
+    rm -f "$tempfile"
+    exit 1
+fi
+
+count=$(wc -l < "$tempfile") || {
+    echo "Fel: Kunde inte räkna felmeddelanden." >&2
+    rm -f "$tempfile"
+    exit 1
+}
+
+mv -T "$tempfile" "$reportfile" || {
+    echo "Fel: Rapporten kunde inte sparas." >&2
+    rm -f "$tempfile"
+    exit 1
+}
+
+echo "Antal felmeddelanden: $count"
