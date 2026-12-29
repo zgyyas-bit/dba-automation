@@ -92,3 +92,45 @@ Samtliga funktioner testades och verifierades. Idempotensen testades genom att j
 #### Begränsingar
 
 Säkerhetskopian sparas i backups/database-before-backup.conf. Den skrivs endast över vid en faktsik konfigurationsändring. en förbättring skulle vara att använda unika filnamn med tidsstämplar för att bevara flera tidigare versioner. 
+
+#### Automatisering med Ansible
+
+Jag har skapat en Ansible-playbook (ansible/setup.yml) för att automatisera några uppgifter i databasdriftmiljön. Jag kör playbooken lokalt på min virtuella Linuxmaskin. Den ser till att backupkatalogen finns, att konfigurationsfilen har rätt behörighet och att backupinställningen har rätt värde. 
+
+Jag har använt modulen file för att skapa backupkatalogen och sköta  behörigheter. Backupkatalogen får behörigheten 0750 och konfigurationsfilen får behörigheten 0600. Jag använde också modulen linefile för att ändra backupinställningen utan att ändra andra inställningar i filen. 
+
+för att köra playbooken använder jag följande kommando:
+
+ansible-playbook -i localhost, ansible/setup.yml
+
+för att se vilka ändringar Ansible kommer att göra utan att faktiskt genomföra dem använder jag: 
+
+ansible-playbook -i localhost, ansible/setup.yml --check --diff
+
+#### Fördjupning - VG
+
+Jag vidare utvecklade playbooken genom att använda variabler för kataloger, filsökvägar och konfigurationsvärden. På detta sätt kan jag använda olika värden och sökvägar utan att behöva ändra koden i playbooken.
+
+
+Jag använde modulen assert för att se till att backupvärden är antingen true eller false. Med hjälp av modulen slurp läser jag innehållet i konfigurationsfilen och kontrollerar att backupnyckeln finns exakt en gång. Ifall någon av dessa kontroller misslyckas stoppas körningen innan några ändringar görs. 
+
+jag har även sett till att playbooken är idempotent. Det betyder att jag kan köra den flera gånger utan att onödiga ändringar görs. Om inställningarna redan är korrekta behöver Ansible inte ändra något. När backupinställningen ändras skapas automatiskt en säkerhetskopia av konfigurationsfilen. 
+
+## Testning
+
+Jag gjorde olika tester för att undersöka att playbooken fungerar som den ska. Bland annat testade jag att skapa kataloger, ändra behörigheter, använda olika variabelvärden och köra playbooken flera gånger. 
+
+Jag kollade också vad som händer när jag anger ett felaktigt värde, när konfigurationsfilen saknas och när backupnyckeln saknas eller finns flera gånger i filen. 
+
+Med hjälp av sha256sum har jag kontrollerat att innehållet i originalfilen inte har ändrats vid dessa misslyckade körningar.
+
+Idempotenstesterna lyckades vid samtliga tester utan att några ändringar behövde göras (ok=6, changed=0, failed=0).
+
+## Begränsningar
+
+jag märkte under testningarna att Ansible återställer inte automatiskt tidigare ändringar om en uppgift längre fram i playbooken misslyckas. 
+
+En anna sak är att Ansible skapar säkerhetskopior bredvid konfigurationsfilen istället för i backupkatalogen. Jag flyttade därför säkerhetskopiorna till backupkatalogen och uppdaterade .gitignore så att framtida säkerhetskopior av originalfilen inte publiceras på GitHub. 
+
+
+

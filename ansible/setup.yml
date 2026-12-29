@@ -1,0 +1,47 @@
+---
+- name: Automatisera databasdriftmiljön
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    project_dir: "{{ playbook_dir }}/.."
+    backup_dir: "{{ project_dir }}/backups"
+    config_file: "{{ project_dir }}/config/database.conf"
+    backup_enabled: 'true'
+  tasks:
+    - name: Kontrollera att backupvärdet är giltigt
+      ansible.builtin.assert:
+        that:
+          - backup_enabled in ['true', 'false']
+        fail_msg: "Fel: backup_enabled måste vara true eller false."
+        success_msg: "Backupvärdet är giltigt."
+    - name: Läs konfigurationsfilen
+      ansible.builtin.slurp:
+        src: "{{ config_file }}"
+      register: config_content
+
+    - name: Kontrollera att backupnyckeln förekommer exakt en gång
+      ansible.builtin.assert:
+        that:
+          - (config_content.content | b64decode | regex_findall('(?m)^backup_enabled=') | length) == 1
+        fail_msg: "Fel: backup_enabled måste förekomma exakt en gång."
+        success_msg: "Konfigurationsnyckeln är giltig."
+
+    - name: Säkerställ att backupkatalogen finns
+      ansible.builtin.file:
+        path: "{{ backup_dir }}"
+        state: directory
+        mode: '0750'
+    - name: Säkerställ rätt behörighet på konfigurationsfilen
+      ansible.builtin.file:
+        path: "{{ config_file }}"
+        state: file
+        mode: '0600'
+    - name: Konfigurera backupinställningen
+      ansible.builtin.lineinfile:
+        path: "{{ config_file }}"
+        regexp: '^backup_enabled='
+        line: "backup_enabled={{ backup_enabled }}"
+        state: present
+        backup: true

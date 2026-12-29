@@ -1,8 +1,16 @@
 # Genererade rapporter och säkerhetskopior
 /reports/
 /backups/
+
 # Lokala hemligheter (använd aldrig riktiga uppgifter i övningsmiljön)
 .env
 .env.*
 *.pem
 *.key
+
+# Automatiskt genererade säkerhetskopior från Ansible
+/config/database.conf.*~
+
+# Temporära filer från Vim
+*.swp
+*.swo
